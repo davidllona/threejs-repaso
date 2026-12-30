@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#15181d">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#3446ff">
+  <meta name="color-scheme" content="light dark">
   <title>Three.js · cuaderno de repaso</title>
+  <meta name="claude:search" content="Cuaderno interactivo para repasar Three.js en tarjetas cortas, con demos 3D, preguntas, racha diaria y un mapa del temario. Parecido a una app de estudio tipo Duolingo o Brilliant, con fondo blanco y una banda azul cobalto con un nudo 3D animado.">
   <meta name="description" content="Repaso interactivo de Three.js: escena, geometrías, materiales, luces, sombras, shaders y Modified materials.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Gabarito:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 
   <!-- Three.js va en local (carpeta vendor/) para que la web funcione sin depender de ningún CDN. -->
@@ -25,6 +26,7 @@
 <body>
   <header class="topbar" id="topbar">
     <button class="menu-btn" id="menuBtn" type="button" aria-label="Abrir el índice de lecciones" aria-expanded="false" aria-controls="sidebar"><span aria-hidden="true">☰</span> Índice</button>
+    <a class="tb-home" href="#/" aria-label="Ir a Hoy"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5 M12 12v9 M12 12L4 7.5"/></svg></a>
     <span class="topbar-title" id="topbarTitle"></span>
     <span class="topbar-prog" id="topbarProg"></span>
   </header>

@@ -17,6 +17,7 @@
 // ============================================================================
 import { h, md } from './ui.js';
 import { progress } from './progress.js';
+import { burst, floatText, buzz } from './fx.js';
 
 /* ---------- utilidades ---------- */
 function shuffled(arr) {
@@ -39,10 +40,20 @@ const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
 export function makeCheck(def, onResult) {
   const box = h('div', { class: 'check' },
     h('div', { class: 'check-head' }, h('span', { class: 'check-ico' }, '?'), h('span', {}, '¿Lo pillas?')));
+  // las opciones entran una detrás de otra
+  box.style.setProperty('--n', '0');
   const q = h('p', { class: 'q-text', html: md(def.q) });
   box.append(q);
   let reported = false;
-  const report = (ok) => { if (!reported) { reported = true; onResult?.(ok); } };
+  const PRAISE = ['¡Bien!', '¡Eso es!', '¡Exacto!', '¡Lo tienes!', '¡Perfecto!'];
+  const report = (ok, from) => {
+    // recompensa: confeti si aciertas, sacudida suave si no
+    const el = from || box;
+    if (ok) { burst(el, { count: reported ? 14 : 30 }); floatText(el, PRAISE[Math.floor(Math.random() * PRAISE.length)]); buzz(15); }
+    else { box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); buzz([8, 40, 8]); }
+    box.classList.toggle('got', ok);
+    if (!reported) { reported = true; onResult?.(ok); }
+  };
   const why = h('div', { class: 'q-why', html: md(def.why || '') });
 
   if (def.type === 'fill') {
@@ -59,7 +70,7 @@ export function makeCheck(def, onResult) {
     const go = () => {
       if (!input.value.trim()) { input.focus(); return; }
       const ok = test(input.value);
-      report(ok);
+      report(ok, btn);
       line.classList.remove('right', 'wrong');
       line.classList.add(ok ? 'right' : 'wrong');
       msg.style.display = 'block';
@@ -94,7 +105,7 @@ export function makeCheck(def, onResult) {
       paintOut();
       if (pickedIdx.length === correct.length) {
         const ok = pickedIdx.every((v, i) => v === i);
-        report(ok);
+        report(ok, out);
         out.classList.add(ok ? 'right' : 'wrong');
         msg.style.display = 'block';
         msg.innerHTML = ok
@@ -118,12 +129,12 @@ export function makeCheck(def, onResult) {
 
   // mc / predict
   const opts = def.options.map((text, i) => h('button', {
-    class: 'q-opt', type: 'button', html: md(text),
+    class: 'q-opt', type: 'button', html: md(text), style: { '--i': String(i) },
     onClick: () => {
       if (box.classList.contains('answered')) return;
       box.classList.add('answered');
       const ok = i === def.answer;
-      report(ok);
+      report(ok, opts[i]);
       opts.forEach((b, j) => {
         b.disabled = true;
         if (j === def.answer) b.classList.add('right');
@@ -146,6 +157,8 @@ export function makeCheck(def, onResult) {
 /* ----------------------------------------------------------------------
    El reproductor de tarjetas
    ---------------------------------------------------------------------- */
+let lastPos = null;
+
 export function renderCardLesson(root, item, cards, idx, { FLAT }) {
   const lessonId = item.id;
   const total = cards.length + 1; // + la tarjeta de repaso
@@ -181,13 +194,17 @@ export function renderCardLesson(root, item, cards, idx, { FLAT }) {
   const head = h('header', { class: 'card-head' },
     h('div', { class: 'card-meta' },
       h('span', { class: 'card-lesson' }, item.title),
-      h('span', { class: 'card-count' }, isReview ? 'Repaso' : `${idx + 1} / ${total}`)),
+      h('span', { class: 'card-count' }, isReview ? 'Repaso' : `${idx + 1} de ${total}`),
+      !isReview && h('span', { class: 'card-left' }, `· quedan ~${Math.max(1, Math.round((cards.length - idx) * 1.3))} min`)),
     h('div', { class: 'card-segs', role: 'navigation', 'aria-label': 'Tarjetas de la lección' }, segs),
     idx === 0 && item.sub ? h('p', { class: 'card-sub' }, item.sub) : null);
   root.append(head);
 
-  /* --- cuerpo --- */
-  const art = h('section', { class: 'card-body' });
+  /* --- cuerpo: entra deslizando hacia delante o hacia atrás --- */
+  const pos = `${lessonId}:${idx}`;
+  const dir = lastPos && lastPos.id === lessonId && lastPos.idx > idx ? 'back' : 'fwd';
+  lastPos = { id: lessonId, idx };
+  const art = h('section', { class: `card-body enter-${dir}`, 'data-pos': pos });
   root.append(art);
 
   const onResult = (i) => (ok) => {

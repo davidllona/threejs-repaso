@@ -66,6 +66,8 @@ const explain = (e) => ERRORS[e?.code] || (e?.message ? `Error: ${e.message}` : 
 // --------------------------------------------------------------- arranque ---
 async function boot() {
   if (location.protocol === 'file:') { st.phase = 'unavailable'; emit(); return; }
+  // Firebase solo acepta inicios de sesión desde los dominios autorizados (GitHub Pages y localhost).
+  if (!/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) { st.phase = 'elsewhere'; emit(); return; }
   try {
     const [appMod, A, F] = await Promise.all([
       import(`${SDK}firebase-app.js`),
@@ -174,6 +176,7 @@ const signOut = () => fb.A.signOut(fb.auth);
 function statusText() {
   if (st.phase === 'loading') return 'Conectando…';
   if (st.phase === 'unavailable') return 'Sin conexión con la nube';
+  if (st.phase === 'elsewhere') return 'Guardado en este navegador';
   if (st.phase === 'out') return 'Solo en este navegador';
   if (st.sync === 'error') return st.error;
   if (st.sync === 'saving') return 'Guardando…';
@@ -202,9 +205,11 @@ export function mountCloud(sidebarEl, topbarProgEl) {
     line.textContent = statusText();
     who.textContent = st.user ? (st.user.email || st.user.displayName || '')
       : st.phase === 'out' ? 'Inicia sesión para no perder tu progreso'
-      : st.phase === 'unavailable' ? 'Tu progreso se sigue guardando en este navegador. Recarga cuando tengas internet.' : '';
+      : st.phase === 'unavailable' ? 'Tu progreso se sigue guardando en este navegador. Recarga cuando tengas internet.'
+      : st.phase === 'elsewhere' ? 'Para guardarlo en tu cuenta, abre davidllona.github.io/threejs-repaso.' : '';
     btn.textContent = st.phase === 'in' ? 'Cuenta' : 'Guardar mi progreso';
     btn.disabled = st.phase === 'loading' || st.phase === 'unavailable';
+    btn.hidden = st.phase === 'elsewhere';
   };
   listeners.add(paint);
   paint();
